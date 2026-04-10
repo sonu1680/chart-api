@@ -2,7 +2,6 @@ import os
 import asyncio
 import logging
 import datetime
-from pathlib import Path
 from dotenv import load_dotenv
 
 import httpx
@@ -139,7 +138,7 @@ async def main():
                         logger.info("Page closed. Reopening...")
                         page = await context.new_page()
                         await page.goto(TARGET_URL, wait_until="networkidle")
-                except:
+                except Exception:
                     # If everything is broken, break and let the outer loop restart (if we had one)
                     # For simplicity, we just log and try again in next cycle or re-init browser
                     logger.warning("Recovery attempt failed. Retrying in 1 minute...")
