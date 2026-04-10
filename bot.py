@@ -22,6 +22,7 @@ TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 TARGET_URL = os.getenv("TARGET_URL")
 HEADLESS = os.getenv("HEADLESS", "true").lower() == "true"
+EXECUTABLE_PATH = os.getenv("EXECUTABLE_PATH")
 
 # Constants
 INTERVAL_MINUTES = 5
@@ -91,11 +92,11 @@ async def main():
 
     logger.info("Starting TradingView Bot...")
     
-    user_data_dir = "./chrome_profile"
+    user_data_dir = "./browser_profile"
     async with async_playwright() as p:
         context = await p.chromium.launch_persistent_context(
             user_data_dir,
-            channel="chrome",
+            executable_path=EXECUTABLE_PATH if EXECUTABLE_PATH else None,
             headless=HEADLESS,
             viewport={"width": 1920, "height": 1080}
         )

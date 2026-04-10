@@ -3,7 +3,7 @@ venv/
 .env
 
 # Browser Data
-chrome_profile/
+browser_profile/
 
 # Project Outputs
 chart.png
