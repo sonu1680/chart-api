@@ -85,21 +85,26 @@ async def send_to_telegram(image_path):
     return False
 
 async def main():
-    if not all([TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, TARGET_URL]):
-        logger.error("Missing environment variables. Check .env file.")
+    if not all([TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, TARGET_URL]) or "your_bot" in TELEGRAM_BOT_TOKEN:
+        logger.error("Invalid or missing environment variables. Please update your .env file with real Telegram credentials.")
         return
 
     logger.info("Starting TradingView Bot...")
     
+    user_data_dir = "./chrome_profile"
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=HEADLESS)
-        context = await browser.new_context(viewport={"width": 1920, "height": 1080})
-        page = await context.new_page()
+        context = await p.chromium.launch_persistent_context(
+            user_data_dir,
+            channel="chrome",
+            headless=HEADLESS,
+            viewport={"width": 1920, "height": 1080}
+        )
+        page = context.pages[0] if context.pages else await context.new_page()
         
         logger.info(f"Browser started. Opening URL: {TARGET_URL}")
         
         # Initial Load
-        await page.goto(TARGET_URL, wait_until="networkidle")
+        await page.goto(TARGET_URL, wait_until="domcontentloaded", timeout=60000)
         await asyncio.sleep(5)  # Extra buffer for TradingView widgets
         
         last_refresh = datetime.datetime.now()
@@ -111,7 +116,7 @@ async def main():
                 # Check if it's time to refresh (every 30 minutes)
                 if (now - last_refresh).total_seconds() >= REFRESH_MINUTES * 60:
                     logger.info("Refreshing page...")
-                    await page.reload(wait_until="networkidle")
+                    await page.reload(wait_until="domcontentloaded", timeout=60000)
                     await asyncio.sleep(5)
                     last_refresh = now
                 
@@ -137,7 +142,7 @@ async def main():
                     if page.is_closed():
                         logger.info("Page closed. Reopening...")
                         page = await context.new_page()
-                        await page.goto(TARGET_URL, wait_until="networkidle")
+                        await page.goto(TARGET_URL, wait_until="domcontentloaded", timeout=60000)
                 except Exception:
                     # If everything is broken, break and let the outer loop restart (if we had one)
                     # For simplicity, we just log and try again in next cycle or re-init browser

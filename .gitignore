@@ -1,0 +1,16 @@
+# Environments
+venv/
+.env
+
+# Browser Data
+chrome_profile/
+
+# Project Outputs
+chart.png
+
+# Python
+__pycache__/
+*.pyc
+
+# OS Files
+.DS_Store
